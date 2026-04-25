@@ -268,6 +268,37 @@
   .quick-link:hover { background: var(--surface3); border-color: var(--border2); color: var(--text); }
   .quick-link svg { width: 12px; height: 12px; opacity: 0.5; }
 
+  /* ── Consultant cards ── */
+  .consultant-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 16px 18px;
+    transition: border-color 0.15s;
+  }
+  .consultant-card:hover { border-color: var(--border2); }
+  .consultant-card.is-contacted { opacity: 0.5; }
+  .consultant-card.is-contacted:hover { opacity: 0.7; }
+  .cons-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+  .cons-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .cons-firm { font-size: 13px; color: var(--accent); font-weight: 500; margin-bottom: 6px; }
+  .cons-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; font-size: 12px; color: var(--text3); }
+  .cons-meta-item { display: flex; align-items: center; gap: 5px; }
+  .cons-meta-item svg { width: 12px; height: 12px; flex-shrink: 0; }
+  .cons-meta-item a { color: var(--accent); text-decoration: none; }
+  .cons-meta-item a:hover { text-decoration: underline; }
+  .cons-specialties { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .cons-desc { font-size: 12px; color: var(--text3); line-height: 1.5; }
+  .contacted-btn {
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid; cursor: pointer; font-family: var(--font); transition: all 0.15s; white-space: nowrap;
+  }
+  .contacted-btn.not-contacted { background: var(--surface3); color: var(--text3); border-color: var(--border2); }
+  .contacted-btn.not-contacted:hover { color: var(--green); border-color: var(--green); }
+  .contacted-btn.contacted { background: var(--green-dim); color: var(--green); border-color: rgba(46,204,138,0.3); }
+  .contacted-date { font-size: 10px; color: var(--text3); margin-top: 5px; }
+  .cons-filter-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .cons-view-tabs { display: flex; gap: 4px; margin-bottom: 14px; background: var(--surface2); border-radius: var(--radius); padding: 4px; width: fit-content; }
+
   /* ── Scrollbar ── */
   ::-webkit-scrollbar { width: 5px; }
   ::-webkit-scrollbar-track { background: transparent; }
@@ -313,6 +344,11 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
         Seen Tracker
       </button>
+      <button class="nav-item" onclick="showPage('consultants')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        Consultant Lookup
+        <span class="nav-badge" id="consultantBadge" style="display:none">0</span>
+      </button>
       <button class="nav-item" onclick="showPage('sources')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
         RFP Sources
@@ -344,6 +380,9 @@
       <div class="mini-stat"><span class="mini-stat-label">New</span><span class="mini-stat-val" id="sb-new">—</span></div>
       <div class="mini-stat"><span class="mini-stat-label">Seen</span><span class="mini-stat-val" id="sb-seen">—</span></div>
       <div class="mini-stat"><span class="mini-stat-label">Urgent</span><span class="mini-stat-val" id="sb-urgent" style="color:var(--red)">—</span></div>
+      <div style="height:1px;background:var(--border);margin:8px 0;"></div>
+      <div class="mini-stat"><span class="mini-stat-label">Consultants</span><span class="mini-stat-val" id="sb-consultants">—</span></div>
+      <div class="mini-stat"><span class="mini-stat-label">Contacted</span><span class="mini-stat-val" id="sb-contacted" style="color:var(--green)">—</span></div>
     </div>
   </aside>
 
@@ -484,7 +523,80 @@
         </div>
       </div>
 
+      <!-- PAGE: Consultants -->
+      <div id="page-consultants" style="display:none">
+        <div class="panel" style="margin-bottom:16px;">
+          <div class="panel-header">
+            <span class="panel-title">Benefit Consultant Lookup</span>
+          </div>
+          <div class="panel-body">
+            <div class="cons-filter-grid">
+              <div class="field">
+                <label>State / Region</label>
+                <select id="consStateFilter">
+                  <option value="">All states</option>
+                  <option>Alabama</option><option>Alaska</option><option>Arizona</option><option>Arkansas</option>
+                  <option>California</option><option>Colorado</option><option>Connecticut</option><option>Delaware</option>
+                  <option>Florida</option><option>Georgia</option><option>Hawaii</option><option>Idaho</option>
+                  <option>Illinois</option><option>Indiana</option><option>Iowa</option><option>Kansas</option>
+                  <option>Kentucky</option><option>Louisiana</option><option>Maine</option><option>Maryland</option>
+                  <option>Massachusetts</option><option>Michigan</option><option>Minnesota</option><option>Mississippi</option>
+                  <option>Missouri</option><option>Montana</option><option>Nebraska</option><option>Nevada</option>
+                  <option>New Hampshire</option><option>New Jersey</option><option>New Mexico</option><option>New York</option>
+                  <option>North Carolina</option><option>North Dakota</option><option>Ohio</option><option>Oklahoma</option>
+                  <option>Oregon</option><option>Pennsylvania</option><option>Rhode Island</option><option>South Carolina</option>
+                  <option>South Dakota</option><option>Tennessee</option><option>Texas</option><option>Utah</option>
+                  <option>Vermont</option><option>Virginia</option><option>Washington</option><option>West Virginia</option>
+                  <option>Wisconsin</option><option>Wyoming</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Firm name</label>
+                <input type="text" id="consFirmInput" placeholder="e.g. Mercer, Aon, local firm…" />
+              </div>
+              <div class="field">
+                <label>Additional keywords</label>
+                <input type="text" id="consKeywordInput" placeholder="e.g. public sector, schools…" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn-primary" id="consRunBtn" onclick="runConsultantSearch()">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2.5l10 5.5-10 5.5V2.5z"/></svg>
+                Find Consultants
+              </button>
+              <button class="btn-ghost" onclick="clearContacted()" id="clearContactedBtn" style="display:none;">Clear contacted history</button>
+            </div>
+            <div class="status-bar" id="consStatusBar"></div>
+          </div>
+        </div>
+
+        <!-- Consultant metrics -->
+        <div class="metric-row" id="consMetricsRow" style="display:none;">
+          <div class="metric-card"><div class="metric-label">Consultants found</div><div class="metric-val blue" id="cm-total">0</div></div>
+          <div class="metric-card"><div class="metric-label">Not contacted</div><div class="metric-val amber" id="cm-new">0</div></div>
+          <div class="metric-card"><div class="metric-label">Contacted</div><div class="metric-val green" id="cm-contacted">0</div></div>
+          <div class="metric-card"><div class="metric-label">With email</div><div class="metric-val" id="cm-email">0</div></div>
+          <div class="metric-card"><div class="metric-label">With phone</div><div class="metric-val" id="cm-phone">0</div></div>
+        </div>
+
+        <!-- Consultant results panel -->
+        <div class="panel" id="consResultsPanel" style="display:none;">
+          <div class="panel-header">
+            <span class="panel-title">Results</span>
+            <div class="cons-view-tabs">
+              <button class="vtab active" onclick="setConsView('all',this)">All <span class="vtab-badge" id="cvt-all">0</span></button>
+              <button class="vtab" onclick="setConsView('new',this)">Not contacted <span class="vtab-badge" id="cvt-new">0</span></button>
+              <button class="vtab" onclick="setConsView('contacted',this)">Contacted <span class="vtab-badge" id="cvt-contacted">0</span></button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="consultantList" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- PAGE: Tracker -->
+
       <div id="page-tracker" style="display:none">
         <div class="panel">
           <div class="panel-header">
@@ -588,13 +700,13 @@ function toggleTag(el) {
 }
 
 function showPage(p) {
-  ['search','tracker','sources'].forEach(id => {
+  ['search','tracker','sources','consultants'].forEach(id => {
     document.getElementById('page-'+id).style.display = id===p ? '' : 'none';
   });
-  const titles = {search:'Search RFPs',tracker:'Seen Tracker',sources:'RFP Sources'};
+  const titles = {search:'Search RFPs',tracker:'Seen Tracker',sources:'RFP Sources',consultants:'Consultant Lookup'};
   document.getElementById('topbarTitle').textContent = titles[p]||p;
   document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-  const idx = {search:0,tracker:1,sources:2}[p];
+  const idx = {search:0,tracker:1,consultants:2,sources:3}[p];
   document.querySelectorAll('.nav-item')[idx]?.classList.add('active');
   if (p === 'tracker') renderTrackerPage();
 }
@@ -912,11 +1024,251 @@ function saveToDrive() {
   alert('To save to Google Drive, use the Claude.ai version of this agent where your Google Drive is connected.\n\nYou can also copy the results from this dashboard manually.');
 }
 
+// ── CONSULTANT LOOKUP ──
+let allConsultants = [];
+let contactedConsultants = {};
+let consView = 'all';
+const CONS_STORAGE_KEY = 'rfp_consultants_contacted_v1';
+
+function loadContacted() {
+  try { const s = localStorage.getItem(CONS_STORAGE_KEY); if (s) contactedConsultants = JSON.parse(s); } catch(e) {}
+  updateClearContactedBtn();
+}
+
+function saveContacted() {
+  try { localStorage.setItem(CONS_STORAGE_KEY, JSON.stringify(contactedConsultants)); } catch(e) {}
+}
+
+function consKey(c) {
+  return ((c.name||'')+'|'+(c.firm||'')).toLowerCase().replace(/\s+/g,'_').slice(0,80);
+}
+
+function updateClearContactedBtn() {
+  const has = Object.keys(contactedConsultants).length > 0;
+  const btn = document.getElementById('clearContactedBtn');
+  if (btn) btn.style.display = has ? 'inline' : 'none';
+}
+
+function setConsView(v, el) {
+  consView = v;
+  document.querySelectorAll('.cons-view-tabs .vtab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderConsultantList();
+}
+
+function setConsStatus(msg, loading) {
+  const bar = document.getElementById('consStatusBar');
+  bar.innerHTML = msg ? (loading ? '<div class="spinner"></div>' : '') + '<span>'+msg+'</span>' : '';
+}
+
+async function toggleContacted(key, btn, cardEl) {
+  if (contactedConsultants[key]) {
+    delete contactedConsultants[key];
+    btn.className = 'contacted-btn not-contacted';
+    btn.innerHTML = phoneIcon(false) + ' Mark contacted';
+    cardEl.classList.remove('is-contacted');
+    const cd = cardEl.querySelector('.contacted-date'); if (cd) cd.remove();
+  } else {
+    const now = new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    contactedConsultants[key] = now;
+    btn.className = 'contacted-btn contacted';
+    btn.innerHTML = phoneIcon(true) + ' Contacted';
+    cardEl.classList.add('is-contacted');
+    let cd = cardEl.querySelector('.contacted-date');
+    if (!cd) { cd = document.createElement('div'); cd.className='contacted-date'; cardEl.appendChild(cd); }
+    cd.textContent = 'Contacted ' + now;
+  }
+  saveContacted();
+  updateClearContactedBtn();
+  updateConsSidebarStats();
+  updateConsTabCounts();
+  if (consView !== 'all') renderConsultantList();
+}
+
+function phoneIcon(filled) {
+  return filled
+    ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>'
+    : '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.68A2 2 0 012 .9h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>';
+}
+
+function clearContacted() {
+  contactedConsultants = {};
+  saveContacted();
+  renderConsultantList();
+  updateClearContactedBtn();
+  updateConsSidebarStats();
+  updateConsTabCounts();
+}
+
+function updateConsSidebarStats() {
+  const total = allConsultants.length;
+  const contacted = allConsultants.filter(c => !!contactedConsultants[consKey(c)]).length;
+  document.getElementById('sb-consultants').textContent = total || '—';
+  document.getElementById('sb-contacted').textContent = contacted || '—';
+  const nb = document.getElementById('consultantBadge');
+  const notContacted = total - contacted;
+  if (notContacted > 0) { nb.style.display='inline'; nb.textContent=notContacted; } else { nb.style.display='none'; }
+}
+
+function updateConsTabCounts() {
+  const total = allConsultants.length;
+  const contacted = allConsultants.filter(c => !!contactedConsultants[consKey(c)]).length;
+  const notContacted = total - contacted;
+  document.getElementById('cvt-all').textContent = total;
+  document.getElementById('cvt-new').textContent = notContacted;
+  document.getElementById('cvt-contacted').textContent = contacted;
+}
+
+function renderConsMetrics() {
+  const total = allConsultants.length;
+  const contacted = allConsultants.filter(c => !!contactedConsultants[consKey(c)]).length;
+  const withEmail = allConsultants.filter(c => c.email && c.email !== 'Not found').length;
+  const withPhone = allConsultants.filter(c => c.phone && c.phone !== 'Not found').length;
+  document.getElementById('cm-total').textContent = total;
+  document.getElementById('cm-new').textContent = total - contacted;
+  document.getElementById('cm-contacted').textContent = contacted;
+  document.getElementById('cm-email').textContent = withEmail;
+  document.getElementById('cm-phone').textContent = withPhone;
+}
+
+function renderConsultantList() {
+  const list = document.getElementById('consultantList');
+  let filtered = allConsultants;
+  if (consView === 'new') filtered = allConsultants.filter(c => !contactedConsultants[consKey(c)]);
+  if (consView === 'contacted') filtered = allConsultants.filter(c => !!contactedConsultants[consKey(c)]);
+
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-state"><div>${consView==='contacted'?'No consultants contacted yet.':consView==='new'?'All consultants have been contacted!':'No consultants found.'}</div></div>`;
+    return;
+  }
+
+  const svcColors = {HSA:'b-hsa',FSA:'b-fsa',LSA:'b-lsa',COBRA:'b-cobra'};
+
+  list.innerHTML = filtered.map(c => {
+    const key = consKey(c);
+    const isContacted = !!contactedConsultants[key];
+    const contactedDate = contactedConsultants[key]||'';
+    const safeKey = key.replace(/[^a-z0-9]/g,'_');
+    const specs = (c.specialties||[]).map(s => `<span class="badge ${svcColors[s]||'b-gov'}">${s}</span>`).join('');
+    const emailHtml = c.email && c.email!=='Not found'
+      ? `<span class="cons-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><a href="mailto:${c.email}">${c.email}</a></span>` : '';
+    const phoneHtml = c.phone && c.phone!=='Not found'
+      ? `<span class="cons-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.68A2 2 0 012 .9h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>${c.phone}</span>` : '';
+    const locationHtml = c.location
+      ? `<span class="cons-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>${c.location}</span>` : '';
+    const websiteHtml = c.website && c.website!=='Not found'
+      ? `<span class="cons-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg><a href="${c.website}" target="_blank">${c.website.replace(/^https?:\/\//,'')}</a></span>` : '';
+
+    return `<div class="consultant-card${isContacted?' is-contacted':''}" id="cons-${safeKey}">
+      <div class="cons-top">
+        <div>
+          <div class="cons-name">${c.name||'Unknown'}</div>
+          <div class="cons-firm">${c.firm||''}</div>
+        </div>
+        <button class="contacted-btn ${isContacted?'contacted':'not-contacted'}" onclick="toggleContacted('${key}',this,this.closest('.consultant-card'))">${isContacted?phoneIcon(true)+' Contacted':phoneIcon(false)+' Mark contacted'}</button>
+      </div>
+      <div class="cons-meta">${locationHtml}${emailHtml}${phoneHtml}${websiteHtml}</div>
+      ${specs ? `<div class="cons-specialties">${specs}</div>` : ''}
+      ${c.description ? `<div class="cons-desc">${c.description}</div>` : ''}
+      ${contactedDate ? `<div class="contacted-date">Contacted ${contactedDate}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+async function runConsultantSearch() {
+  const apiKey = document.getElementById('apiKeyInput').value.trim();
+  if (!apiKey) { setConsStatus('Please enter your Anthropic API key on the Search page first.', false); return; }
+
+  const btn = document.getElementById('consRunBtn');
+  btn.disabled = true;
+  allConsultants = [];
+  document.getElementById('consResultsPanel').style.display = 'none';
+  document.getElementById('consMetricsRow').style.display = 'none';
+
+  const state = document.getElementById('consStateFilter').value;
+  const firm = document.getElementById('consFirmInput').value.trim();
+  const keywords = document.getElementById('consKeywordInput').value.trim();
+
+  const statePart = state ? ` in ${state}` : ' across the United States';
+  const firmPart = firm ? ` Focus on or near the firm "${firm}".` : '';
+  const kwPart = keywords ? ` Additional context: ${keywords}.` : '';
+
+  setConsStatus('Searching for benefit consultants…', true);
+
+  const prompt = `You are a benefits industry researcher. Search the web and find benefit consultants and consulting firms${statePart} who specialize in HSA, FSA, LSA, and/or COBRA administration services for employers, government entities, and schools.${firmPart}${kwPart}
+
+For each consultant or firm found, return a JSON array with objects containing:
+- name: consultant's full name (or firm contact name if individual not found)
+- firm: firm/company name
+- location: city and state
+- specialties: array from [HSA, FSA, LSA, COBRA, Benefits Administration, TPA]
+- email: professional email address if publicly available (or "Not found")
+- phone: phone number if publicly available (or "Not found")
+- website: firm website URL (or "Not found")
+- description: 1-2 sentence summary of their focus/specialty
+
+Search LinkedIn, firm websites, SHRM directories, NAHU (National Association of Health Underwriters), BenefitsPRO, and state insurance department licensee directories.
+
+Return ONLY a valid JSON array, no markdown, no preamble. Find at least 6-10 results if possible.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 4000,
+        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(()=>({}));
+      setConsStatus('API error: ' + (err.error?.message || res.statusText), false);
+      btn.disabled = false;
+      return;
+    }
+
+    const data = await res.json();
+    setConsStatus('Processing results…', true);
+
+    const textBlocks = data.content.filter(b => b.type === 'text').map(b => b.text).join('\n');
+    let jsonStr = textBlocks.replace(/```json|```/g,'').trim();
+    const s = jsonStr.indexOf('['), e = jsonStr.lastIndexOf(']');
+    if (s !== -1 && e !== -1) jsonStr = jsonStr.slice(s, e+1);
+
+    let consultants = [];
+    try { consultants = JSON.parse(jsonStr); } catch(err) { consultants = []; }
+
+    allConsultants = consultants;
+    setConsStatus('');
+
+    if (consultants.length > 0) {
+      document.getElementById('consResultsPanel').style.display = '';
+      document.getElementById('consMetricsRow').style.display = '';
+      renderConsMetrics();
+      renderConsultantList();
+      updateConsSidebarStats();
+      updateConsTabCounts();
+      addActivity(`Found ${consultants.length} benefit consultants${state ? ' in '+state : ''}`, 'green');
+    } else {
+      setConsStatus('No consultants found. Try a different state or keyword.');
+      addActivity('Consultant search returned no results', 'amber');
+    }
+  } catch(err) {
+    setConsStatus('Search failed: ' + err.message);
+  }
+
+  btn.disabled = false;
+}
+
 function updateClock() {
   document.getElementById('clockEl').textContent = new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'});
 }
 
 loadSeen();
+loadContacted();
 updateClock();
 setInterval(updateClock, 1000);
 </script>
